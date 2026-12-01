@@ -103,7 +103,7 @@ export interface LoginResponse {
   token: string;
 }
 
-// formato dos erros da A
+// formato dos erros da
 export interface ApiErro {
   mensagem: string;
   campos?: Record<string, string>;
