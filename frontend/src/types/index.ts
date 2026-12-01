@@ -5,13 +5,13 @@ export type StatusAgendamento =
   | "CANCELADO";
 
 export type DiaSemana =
-  | "SEGUNADA-FEIRA"
-  | "TERÇA-FEIRA"
-  | "QUARTA-FEIRA"
-  | "QUINTA-FEIRA"
-  | "SEXTA-FEIRA"
-  | "SÁBADO"
-  | "DOMINGO";
+    | "MONDAY"
+    | "TUESDAY"
+    | "WEDNESDAY"
+    | "THURSDAY"
+    | "FRIDAY"
+    | "SATURDAY"
+    | "SUNDAY";
 
 
 export interface Servico {
@@ -56,7 +56,6 @@ export interface HorarioTrabalho {
   horaFim: string;
 }
 
-// ---------- corpos enviados para a API ----------
 
 export interface ClienteRequest {
   nome: string;
@@ -104,7 +103,7 @@ export interface LoginResponse {
   token: string;
 }
 
-// formato dos erros da API
+// formato dos erros da
 export interface ApiErro {
   mensagem: string;
   campos?: Record<string, string>;
