@@ -16,7 +16,7 @@ export function mensagemDeErro(erro: unknown, padrao = "Algo deu errado. Tente n
     return padrao;
 }
 
-// erros de validação por campo (400): { "cliente.telefone": "Telefone inválido" }
+// erros de validação por campo (400): {"cliente.telefone": "Telefone inválido" }
 export function camposDoErro(erro: unknown): Record<string, string> {
     if (axios.isAxiosError(erro)) {
         const dados = erro.response?.data as Partial<ApiErro> | undefined;
