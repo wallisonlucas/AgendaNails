@@ -56,7 +56,6 @@ export interface HorarioTrabalho {
   horaFim: string;
 }
 
-// ---------- corpos enviados para a API ----------
 
 export interface ClienteRequest {
   nome: string;
