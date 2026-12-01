@@ -5,13 +5,13 @@ export type StatusAgendamento =
   | "CANCELADO";
 
 export type DiaSemana =
-  | "SEGUNADA-FEIRA"
-  | "TERÇA-FEIRA"
-  | "QUARTA-FEIRA"
-  | "QUINTA-FEIRA"
-  | "SEXTA-FEIRA"
-  | "SÁBADO"
-  | "DOMINGO";
+    | "MONDAY"
+    | "TUESDAY"
+    | "WEDNESDAY"
+    | "THURSDAY"
+    | "FRIDAY"
+    | "SATURDAY"
+    | "SUNDAY";
 
 
 export interface Servico {
