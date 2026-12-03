@@ -1,17 +1,15 @@
-import { api } from "./api";
-import type { LoginResponse } from "../types";
+import type { LoginRequest, LoginResponse } from "../types";
+import { api, TOKEN_KEY } from "./api";
 
-const CHAVE = "token";
+export async function login(dados: LoginRequest): Promise<void> {
+    const { data } = await api.post<LoginResponse>("/auth/login", dados);
+    localStorage.setItem(TOKEN_KEY, data.token);
+}
 
-export const authService = {
-    async login(email: string, senha: string) {
-        const { data } = await api.post<LoginResponse>("/auth/login", { email, senha });
-        localStorage.setItem(CHAVE, data.token);
-    },
-    logout() {
-        localStorage.removeItem(CHAVE);
-    },
-    estaLogado() {
-        return localStorage.getItem(CHAVE) !== null;
-    },
-};
+export function logout(): void {
+    localStorage.removeItem(TOKEN_KEY);
+}
+
+export function estaLogada(): boolean {
+    return Boolean(localStorage.getItem(TOKEN_KEY));
+}

@@ -1,24 +1,27 @@
-import { api } from "./api";
 import type { Agendamento, AgendamentoRequest, StatusAgendamento } from "../types";
+import { api } from "./api";
 
-export const agendamentoService = {
-    disponibilidade: (servicoId: number, profissionalId: number, data: string) =>
-        api
-            .get<string[]>("/public/disponibilidade", {
-                params: { servicoId, profissionalId, data },
-            })
-            .then((r) => r.data),
-    agendar: (req: AgendamentoRequest) =>
-        api.post<Agendamento>("/public/agendamentos", req).then((r) => r.data),
+// público (site)
+export const horariosDisponiveis = async (
+    servicoId: number,
+    profissionalId: number,
+    data: string,
+) =>
+    (
+        await api.get<string[]>("/public/disponibilidade", {
+            params: { servicoId, profissionalId, data },
+        })
+    ).data;
 
-    listarPorDia: (data: string) =>
-        api.get<Agendamento[]>("/admin/agendamentos", { params: { data } }).then((r) => r.data),
-    alterarStatus: (id: number, status: StatusAgendamento) =>
-        api
-            .patch<Agendamento>(`/admin/agendamentos/${id}/status`, { status })
-            .then((r) => r.data),
-    reagendar: (id: number, data: string, horario: string) =>
-        api
-            .patch<Agendamento>(`/admin/agendamentos/${id}/reagendar`, { data, horario })
-            .then((r) => r.data),
-};
+export const agendar = async (dados: AgendamentoRequest) =>
+    (await api.post<Agendamento>("/public/agendamentos", dados)).data;
+
+// admin
+export const agendaDoDia = async (data: string) =>
+    (await api.get<Agendamento[]>("/admin/agendamentos", { params: { data } })).data;
+
+export const alterarStatus = async (id: number, status: StatusAgendamento) =>
+    (await api.patch<Agendamento>(`/admin/agendamentos/${id}/status`, { status })).data;
+
+export const reagendar = async (id: number, data: string, horario: string) =>
+    (await api.patch<Agendamento>(`/admin/agendamentos/${id}/reagendar`, { data, horario })).data;

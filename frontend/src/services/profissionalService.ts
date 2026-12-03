@@ -1,32 +1,40 @@
-import { api } from "./api";
 import type {
     HorarioTrabalho,
     HorarioTrabalhoRequest,
     Profissional,
     ProfissionalRequest,
 } from "../types";
+import { api } from "./api";
 
-export const profissionalService = {
-    listarAtivas: (servicoId?: number) =>
-        api
-            .get<Profissional[]>("/public/profissionais", { params: { servicoId } })
-            .then((r) => r.data),
+// público (site)
+export const listarProfissionaisAtivas = async (servicoId?: number) =>
+    (
+        await api.get<Profissional[]>("/public/profissionais", {
+            params: servicoId ? { servicoId } : undefined,
+        })
+    ).data;
 
-    listar: () => api.get<Profissional[]>("/admin/profissionais").then((r) => r.data),
-    buscar: (id: number) =>
-        api.get<Profissional>(`/admin/profissionais/${id}`).then((r) => r.data),
-    criar: (req: ProfissionalRequest) =>
-        api.post<Profissional>("/admin/profissionais", req).then((r) => r.data),
-    atualizar: (id: number, req: ProfissionalRequest) =>
-        api.put<Profissional>(`/admin/profissionais/${id}`, req).then((r) => r.data),
-    excluir: (id: number) => api.delete(`/admin/profissionais/${id}`),
+// admin
+export const listarProfissionais = async () =>
+    (await api.get<Profissional[]>("/admin/profissionais")).data;
 
-    listarHorarios: (id: number) =>
-        api.get<HorarioTrabalho[]>(`/admin/profissionais/${id}/horarios`).then((r) => r.data),
-    adicionarHorario: (id: number, req: HorarioTrabalhoRequest) =>
-        api
-            .post<HorarioTrabalho>(`/admin/profissionais/${id}/horarios`, req)
-            .then((r) => r.data),
-    removerHorario: (horarioId: number) =>
-        api.delete(`/admin/profissionais/horarios/${horarioId}`),
+export const criarProfissional = async (dados: ProfissionalRequest) =>
+    (await api.post<Profissional>("/admin/profissionais", dados)).data;
+
+export const atualizarProfissional = async (id: number, dados: ProfissionalRequest) =>
+    (await api.put<Profissional>(`/admin/profissionais/${id}`, dados)).data;
+
+export const excluirProfissional = async (id: number) => {
+    await api.delete(`/admin/profissionais/${id}`);
+};
+
+// horários de trabalho
+export const listarHorarios = async (profissionalId: number) =>
+    (await api.get<HorarioTrabalho[]>(`/admin/profissionais/${profissionalId}/horarios`)).data;
+
+export const adicionarHorario = async (profissionalId: number, dados: HorarioTrabalhoRequest) =>
+    (await api.post<HorarioTrabalho>(`/admin/profissionais/${profissionalId}/horarios`, dados)).data;
+
+export const removerHorario = async (horarioId: number) => {
+    await api.delete(`/admin/profissionais/horarios/${horarioId}`);
 };

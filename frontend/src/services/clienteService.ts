@@ -1,13 +1,17 @@
-import { api } from "./api";
 import type { Agendamento, Cliente, ClienteRequest } from "../types";
+import { api } from "./api";
 
-export const clienteService = {
-    listar: () => api.get<Cliente[]>("/admin/clientes").then((r) => r.data),
-    criar: (req: ClienteRequest) =>
-        api.post<Cliente>("/admin/clientes", req).then((r) => r.data),
-    atualizar: (id: number, req: ClienteRequest) =>
-        api.put<Cliente>(`/admin/clientes/${id}`, req).then((r) => r.data),
-    excluir: (id: number) => api.delete(`/admin/clientes/${id}`),
-    historico: (id: number) =>
-        api.get<Agendamento[]>(`/admin/clientes/${id}/historico`).then((r) => r.data),
+export const listarClientes = async () => (await api.get<Cliente[]>("/admin/clientes")).data;
+
+export const criarCliente = async (dados: ClienteRequest) =>
+    (await api.post<Cliente>("/admin/clientes", dados)).data;
+
+export const atualizarCliente = async (id: number, dados: ClienteRequest) =>
+    (await api.put<Cliente>(`/admin/clientes/${id}`, dados)).data;
+
+export const excluirCliente = async (id: number) => {
+    await api.delete(`/admin/clientes/${id}`);
 };
+
+export const historicoDoCliente = async (id: number) =>
+    (await api.get<Agendamento[]>(`/admin/clientes/${id}/historico`)).data;
