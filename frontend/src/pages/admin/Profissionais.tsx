@@ -1,110 +1,105 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { profissionalService } from "../../services/profissionalService";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FormProfissional } from "../../components/admin/FormProfissional";
+import { useToast } from "../../components/admin/Toast";
+import { excluirProfissional, listarProfissionais } from "../../services/profissionalService";
+import { listarServicos } from "../../services/servicoService";
+import { mensagemDeErro } from "../../utils/erros";
 import type { Profissional } from "../../types";
-import ProfissionalForm from "./ProfissionalForm";
-import Botao from "../../components/ui/Botao";
-import Aviso from "../../components/ui/Aviso";
-import Carregando from "../../components/ui/Carregando";
-import { mensagemDoErro } from "../../utils/erros";
 
 export default function Profissionais() {
+    const toast = useToast();
     const queryClient = useQueryClient();
-    const [formAberto, setFormAberto] = useState(false);
-    const [editando, setEditando] = useState<Profissional | undefined>();
+    const [formAberto, setFormAberto] = useState<"novo" | number | null>(null);
 
-    const lista = useQuery({
-        queryKey: ["profissionais", "admin"],
-        queryFn: profissionalService.listar,
-    });
+    const profissionais = useQuery({ queryKey: ["admin", "profissionais"], queryFn: listarProfissionais });
+    const servicos = useQuery({ queryKey: ["admin", "servicos"], queryFn: listarServicos });
 
-    const atualizar = () => {
-        queryClient.invalidateQueries({ queryKey: ["profissionais"] });
-    };
+    const atualizar = () => queryClient.invalidateQueries({ queryKey: ["admin", "profissionais"] });
 
     const excluir = useMutation({
-        mutationFn: (id: number) => profissionalService.excluir(id),
-        onSuccess: atualizar,
+        mutationFn: excluirProfissional,
+        onSuccess: () => {
+            toast("Profissional excluída");
+            atualizar();
+        },
+        onError: (e) => toast(mensagemDeErro(e) + " Se ela já tem atendimentos, desative em vez de excluir."),
     });
 
-    function fechar() {
-        setFormAberto(false);
-        setEditando(undefined);
-    }
+    const concluirForm = () => {
+        setFormAberto(null);
+        atualizar();
+    };
 
-    function pedirExclusao(p: Profissional) {
-        if (window.confirm(`Excluir ${p.nome}? Se ela já tiver agendamentos, desative em vez de excluir.`)) {
-            excluir.mutate(p.id);
-        }
-    }
+    const confirmarExclusao = (p: Profissional) => {
+        if (window.confirm(`Excluir ${p.nome}?`)) excluir.mutate(p.id);
+    };
+
+    const nomesDosServicos = (p: Profissional) =>
+        (servicos.data ?? [])
+            .filter((s) => p.servicoIds.includes(s.id))
+            .map((s) => s.nome)
+            .join(", ");
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <h1 className="font-titulo text-3xl font-bold text-cobre-900">Profissionais</h1>
-                {!formAberto && <Botao onClick={() => setFormAberto(true)}>Nova profissional</Botao>}
+        <div className="wrap">
+            <div className="head">
+                <div>
+                    <p className="eyebrow">Agenda Nails · Equipe</p>
+                    <h1>
+                        Nossas <span>profissionais</span>
+                    </h1>
+                    <p className="mut">Quem atende e quais serviços cada uma realiza.</p>
+                </div>
+                <div className="act">
+                    <button className="btn" onClick={() => setFormAberto(formAberto === "novo" ? null : "novo")}>
+                        Nova profissional
+                    </button>
+                    <Link className="lk" to="/admin">
+                        ← Voltar à agenda
+                    </Link>
+                </div>
             </div>
 
-            {formAberto && (
-                <ProfissionalForm
-                    key={editando?.id ?? "novo"}
-                    inicial={editando}
-                    onSalvo={() => {
-                        atualizar();
-                        fechar();
-                    }}
-                    onCancelar={fechar}
-                />
+            {formAberto === "novo" && (
+                <FormProfissional servicos={servicos.data ?? []} aoConcluir={concluirForm} />
             )}
-            {excluir.isError && <Aviso>{mensagemDoErro(excluir.error)}</Aviso>}
+            {profissionais.isLoading && <p className="empty">Carregando profissionais...</p>}
+            {profissionais.isError && <div className="note">{mensagemDeErro(profissionais.error)}</div>}
 
-            {lista.isLoading && <Carregando />}
-            {lista.error && <Aviso>{mensagemDoErro(lista.error)}</Aviso>}
-            {lista.data?.length === 0 && <p className="text-cobre-700">Nenhuma profissional cadastrada.</p>}
-
-            <ul className="space-y-2">
-                {lista.data?.map((p) => (
-                    <li
-                        key={p.id}
-                        className="flex flex-col gap-2 rounded-xl border border-cobre-100 bg-white p-4 md:flex-row md:items-center md:justify-between"
-                    >
+            {(profissionais.data ?? []).map((p) => (
+                <div key={p.id}>
+                    <div className="linha">
                         <div>
-                            <p className="font-medium text-cobre-900">
-                                {p.nome}
-                                {!p.ativo && (
-                                    <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-xs text-gray-700">
-                    Inativa
-                  </span>
-                                )}
-                            </p>
-                            <p className="text-sm text-cobre-700">
-                                {p.especialidade ?? "Sem especialidade"} · {p.servicoIds.length} serviço(s)
-                            </p>
+                            <span className="t">{p.nome}</span>
+                            <br />
+                            <span className="mut">
+                {p.especialidade ?? "Profissional"}
+                                {nomesDosServicos(p) ? ` · ${nomesDosServicos(p)}` : ""}
+                                {p.ativo ? "" : " · desativada"}
+              </span>
                         </div>
-                        <div className="flex flex-wrap gap-2">
-                            <Link
-                                to={`/admin/profissionais/${p.id}/horarios`}
-                                className="inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-medium text-cobre-700 hover:bg-cobre-50"
-                            >
+                        <div className="act">
+                            <Link className="sm lk" to="/admin/disponibilidade" state={{ profissionalId: p.id }}>
                                 Horários
                             </Link>
-                            <Botao
-                                variante="secundario"
-                                onClick={() => {
-                                    setEditando(p);
-                                    setFormAberto(true);
-                                }}
-                            >
+                            <button className="sm" onClick={() => setFormAberto(formAberto === p.id ? null : p.id)}>
                                 Editar
-                            </Botao>
-                            <Botao variante="perigo" onClick={() => pedirExclusao(p)}>
+                            </button>
+                            <button className="sm perigo" onClick={() => confirmarExclusao(p)} disabled={excluir.isPending}>
                                 Excluir
-                            </Botao>
+                            </button>
                         </div>
-                    </li>
-                ))}
-            </ul>
+                    </div>
+                    {formAberto === p.id && (
+                        <FormProfissional profissional={p} servicos={servicos.data ?? []} aoConcluir={concluirForm} />
+                    )}
+                </div>
+            ))}
+            {!profissionais.isLoading && (profissionais.data ?? []).length === 0 && (
+                <p className="empty">Nenhuma profissional cadastrada ainda.</p>
+            )}
         </div>
     );
 }

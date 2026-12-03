@@ -13,7 +13,7 @@ import Carregando from "../../components/ui/Carregando";
 import { DIAS_SEMANA, horaCurta, nomeDoDia, ordemDoDia } from "../../utils/formatar";
 import { mensagemDoErro } from "../../utils/erros";
 
-export default function HorariosTrabalho() {
+export default function Disponibilidade() {
     const id = Number(useParams().id);
     const queryClient = useQueryClient();
 

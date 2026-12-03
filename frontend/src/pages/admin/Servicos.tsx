@@ -1,101 +1,146 @@
 import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { servicoService } from "../../services/servicoService";
-import type { Servico } from "../../types";
-import ServicoForm from "./ServicoForm";
-import Botao from "../../components/ui/Botao";
-import Aviso from "../../components/ui/Aviso";
-import Carregando from "../../components/ui/Carregando";
-import { moeda } from "../../utils/formatar";
-import { mensagemDoErro } from "../../utils/erros";
+import { useToast } from "../../components/admin/Toast";
+import {
+    adicionarHorario,
+    listarHorarios,
+    listarProfissionais,
+    removerHorario,
+} from "../../services/profissionalService";
+import { DIAS_SEMANA, hhmm } from "../../utils/formatar";
+import { mensagemDeErro } from "../../utils/erros";
+import type { DiaSemana } from "../../types";
 
-export default function Servicos() {
+// horários de trabalho de cada profissional (é o que a API usa para calcular a disponibilidade)
+export default function Disponibilidade() {
+    const toast = useToast();
     const queryClient = useQueryClient();
-    const [formAberto, setFormAberto] = useState(false);
-    const [editando, setEditando] = useState<Servico | undefined>();
+    const location = useLocation();
+    const vindaDaLista = (location.state as { profissionalId?: number } | null)?.profissionalId;
 
-    const lista = useQuery({ queryKey: ["servicos", "admin"], queryFn: servicoService.listar });
+    const [escolhida, setEscolhida] = useState<number | null>(vindaDaLista ?? null);
+    const [dia, setDia] = useState<DiaSemana>("MONDAY");
+    const [inicio, setInicio] = useState("09:00");
+    const [fim, setFim] = useState("18:00");
 
-    const atualizar = () => {
-        queryClient.invalidateQueries({ queryKey: ["servicos"] });
-    };
+    const profissionais = useQuery({ queryKey: ["admin", "profissionais"], queryFn: listarProfissionais });
+    const profissionalId = escolhida ?? profissionais.data?.[0]?.id ?? null;
 
-    const excluir = useMutation({
-        mutationFn: (id: number) => servicoService.excluir(id),
-        onSuccess: atualizar,
+    const horarios = useQuery({
+        queryKey: ["admin", "horarios", profissionalId],
+        queryFn: () => listarHorarios(profissionalId as number),
+        enabled: profissionalId !== null,
     });
 
-    function fechar() {
-        setFormAberto(false);
-        setEditando(undefined);
-    }
+    const atualizar = () =>
+        queryClient.invalidateQueries({ queryKey: ["admin", "horarios", profissionalId] });
 
-    function pedirExclusao(s: Servico) {
-        if (window.confirm(`Excluir o serviço ${s.nome}? Se já tiver agendamentos, desative em vez de excluir.`)) {
-            excluir.mutate(s.id);
-        }
-    }
+    const adicionar = useMutation({
+        mutationFn: () =>
+            adicionarHorario(profissionalId as number, { diaSemana: dia, horaInicio: inicio, horaFim: fim }),
+        onSuccess: () => {
+            toast("Turno adicionado");
+            atualizar();
+        },
+        onError: (e) => toast(mensagemDeErro(e)),
+    });
+
+    const remover = useMutation({
+        mutationFn: removerHorario,
+        onSuccess: () => {
+            toast("Turno removido");
+            atualizar();
+        },
+        onError: (e) => toast(mensagemDeErro(e)),
+    });
+
+    const ordem = (d: DiaSemana) => DIAS_SEMANA.findIndex((x) => x.valor === d);
+    const turnos = [...(horarios.data ?? [])].sort(
+        (a, b) => ordem(a.diaSemana) - ordem(b.diaSemana) || a.horaInicio.localeCompare(b.horaInicio),
+    );
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <h1 className="font-titulo text-3xl font-bold text-cobre-900">Serviços</h1>
-                {!formAberto && <Botao onClick={() => setFormAberto(true)}>Novo serviço</Botao>}
+        <div className="wrap">
+            <div className="head">
+                <div>
+                    <p className="eyebrow">Agenda Nails · Equipe</p>
+                    <h1>
+                        Horários de <span>trabalho</span>
+                    </h1>
+                    <p className="mut">Os turnos de cada profissional definem os horários que aparecem no site.</p>
+                </div>
+                <Link className="lk" to="/admin">
+                    ← Voltar à agenda
+                </Link>
             </div>
 
-            {formAberto && (
-                <ServicoForm
-                    key={editando?.id ?? "novo"}
-                    inicial={editando}
-                    onSalvo={() => {
-                        atualizar();
-                        fechar();
-                    }}
-                    onCancelar={fechar}
-                />
-            )}
-            {excluir.isError && <Aviso>{mensagemDoErro(excluir.error)}</Aviso>}
-
-            {lista.isLoading && <Carregando />}
-            {lista.error && <Aviso>{mensagemDoErro(lista.error)}</Aviso>}
-            {lista.data?.length === 0 && <p className="text-cobre-700">Nenhum serviço cadastrado.</p>}
-
-            <ul className="space-y-2">
-                {lista.data?.map((s) => (
-                    <li
-                        key={s.id}
-                        className="flex flex-col gap-2 rounded-xl border border-cobre-100 bg-white p-4 md:flex-row md:items-center md:justify-between"
-                    >
-                        <div>
-                            <p className="font-medium text-cobre-900">
-                                {s.nome}
-                                {!s.ativo && (
-                                    <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-xs text-gray-700">
-                    Inativo
-                  </span>
-                                )}
-                            </p>
-                            <p className="text-sm text-cobre-700">
-                                {s.duracaoMinutos} min · {moeda(s.preco)}
-                            </p>
-                        </div>
-                        <div className="flex gap-2">
-                            <Botao
-                                variante="secundario"
-                                onClick={() => {
-                                    setEditando(s);
-                                    setFormAberto(true);
-                                }}
-                            >
-                                Editar
-                            </Botao>
-                            <Botao variante="perigo" onClick={() => pedirExclusao(s)}>
-                                Excluir
-                            </Botao>
-                        </div>
-                    </li>
+            <h2 style={{ marginTop: 0 }}>De quem são os horários?</h2>
+            {profissionais.isLoading && <p className="empty">Carregando profissionais...</p>}
+            {profissionais.isError && <div className="note">{mensagemDeErro(profissionais.error)}</div>}
+            <div className="chips">
+                {(profissionais.data ?? []).map((p) => (
+                    <button key={p.id} className="chip" aria-pressed={profissionalId === p.id} onClick={() => setEscolhida(p.id)}>
+                        {p.nome}
+                    </button>
                 ))}
-            </ul>
+            </div>
+            {!profissionais.isLoading && (profissionais.data ?? []).length === 0 && (
+                <p className="empty">Cadastre uma profissional primeiro.</p>
+            )}
+
+            {profissionalId !== null && (
+                <>
+                    <h2>Adicionar turno</h2>
+                    <div className="painel">
+                        <div className="g3">
+                            <div>
+                                <label htmlFor="dd">Dia da semana</label>
+                                <select id="dd" value={dia} onChange={(e) => setDia(e.target.value as DiaSemana)}>
+                                    {DIAS_SEMANA.map((d) => (
+                                        <option key={d.valor} value={d.valor}>
+                                            {d.nome}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label htmlFor="di">Início</label>
+                                <input id="di" type="time" value={inicio} onChange={(e) => setInicio(e.target.value)} />
+                            </div>
+                            <div>
+                                <label htmlFor="df">Fim</label>
+                                <input id="df" type="time" value={fim} onChange={(e) => setFim(e.target.value)} />
+                            </div>
+                        </div>
+                        <div className="act" style={{ justifyContent: "flex-start", marginTop: "1rem" }}>
+                            <button
+                                className="btn"
+                                disabled={adicionar.isPending || !inicio || !fim}
+                                onClick={() => adicionar.mutate()}
+                            >
+                                {adicionar.isPending ? "Salvando..." : "Adicionar turno"}
+                            </button>
+                        </div>
+                    </div>
+
+                    <h2>Turnos cadastrados</h2>
+                    {horarios.isLoading && <p className="empty">Carregando turnos...</p>}
+                    {turnos.map((t) => (
+                        <div className="off" key={t.id}>
+              <span>
+                {DIAS_SEMANA.find((d) => d.valor === t.diaSemana)?.nome} · {hhmm(t.horaInicio)} às {hhmm(t.horaFim)}
+              </span>
+                            <button className="sm perigo" disabled={remover.isPending} onClick={() => remover.mutate(t.id)}>
+                                Remover
+                            </button>
+                        </div>
+                    ))}
+                    {!horarios.isLoading && turnos.length === 0 && (
+                        <p className="empty">Nenhum turno cadastrado. Sem turnos, o site não oferece horários para ela.</p>
+                    )}
+                </>
+            )}
         </div>
     );
 }
