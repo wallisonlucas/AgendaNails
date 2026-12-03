@@ -1,17 +1,13 @@
-import type { Servico, ServicoRequest } from "../types";
 import { api } from "./api";
+import type { Servico, ServicoRequest } from "../types";
 
-export const listarServicosAtivos = async () =>
-    (await api.get<Servico[]>("/public/servicos")).data;
+export const servicoService = {
+    listarAtivos: () => api.get<Servico[]>("/public/servicos").then((r) => r.data),
 
-export const listarServicos = async () => (await api.get<Servico[]>("/admin/servicos")).data;
-
-export const criarServico = async (dados: ServicoRequest) =>
-    (await api.post<Servico>("/admin/servicos", dados)).data;
-
-export const atualizarServico = async (id: number, dados: ServicoRequest) =>
-    (await api.put<Servico>(`/admin/servicos/${id}`, dados)).data;
-
-export const excluirServico = async (id: number) => {
-    await api.delete(`/admin/servicos/${id}`);
+    listar: () => api.get<Servico[]>("/admin/servicos").then((r) => r.data),
+    criar: (req: ServicoRequest) =>
+        api.post<Servico>("/admin/servicos", req).then((r) => r.data),
+    atualizar: (id: number, req: ServicoRequest) =>
+        api.put<Servico>(`/admin/servicos/${id}`, req).then((r) => r.data),
+    excluir: (id: number) => api.delete(`/admin/servicos/${id}`),
 };
