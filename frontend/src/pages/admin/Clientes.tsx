@@ -1,91 +1,168 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
-import { clienteService } from "../../services/clienteService";
+import { FormCliente } from "../../components/admin/FormCliente";
+import { useToast } from "../../components/admin/Toast";
+import { StatusBadge } from "../../components/ui/StatusBadge";
+import { excluirCliente, historicoDoCliente, listarClientes } from "../../services/clienteService";
+import { diaMesCurto, horaDoAgendamento } from "../../utils/formatar";
+import { mensagemDeErro } from "../../utils/erros";
 import type { Cliente } from "../../types";
-import ClienteForm from "./ClienteForm";
-import Botao from "../../components/ui/Botao";
-import Aviso from "../../components/ui/Aviso";
-import Carregando from "../../components/ui/Carregando";
-import { telefone } from "../../utils/formatar";
-import { mensagemDoErro } from "../../utils/erros";
 
-export default function Clientes() {
-    const queryClient = useQueryClient();
-    const [formAberto, setFormAberto] = useState(false);
-    const [editando, setEditando] = useState<Cliente | undefined>();
-
-    const lista = useQuery({ queryKey: ["clientes"], queryFn: clienteService.listar });
-
-    const excluir = useMutation({
-        mutationFn: (id: number) => clienteService.excluir(id),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ["clientes"] }),
+function Historico({ clienteId }: { clienteId: number }) {
+    const historico = useQuery({
+        queryKey: ["admin", "historico", clienteId],
+        queryFn: () => historicoDoCliente(clienteId),
     });
 
-    function fechar() {
-        setFormAberto(false);
-        setEditando(undefined);
-    }
-
-    function aoSalvar() {
-        queryClient.invalidateQueries({ queryKey: ["clientes"] });
-        fechar();
-    }
-
-    function pedirExclusao(c: Cliente) {
-        if (window.confirm(`Excluir o cliente ${c.nome}?`)) excluir.mutate(c.id);
-    }
+    if (historico.isLoading) return <p className="mut">Carregando histórico...</p>;
+    if (historico.isError) return <div className="note">{mensagemDeErro(historico.error)}</div>;
+    if ((historico.data ?? []).length === 0) return <p className="mut">Ainda não há atendimentos.</p>;
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <h1 className="font-titulo text-3xl font-bold text-cobre-900">Clientes</h1>
-                {!formAberto && <Botao onClick={() => setFormAberto(true)}>Novo cliente</Botao>}
+        <div>
+            {(historico.data ?? []).map((a) => (
+                <div className="off" key={a.id}>
+          <span>
+            {diaMesCurto(a.inicio.slice(0, 10))} às {horaDoAgendamento(a.inicio)} · {a.servico} com {a.profissional}
+          </span>
+                    <StatusBadge status={a.status} />
+                </div>
+            ))}
+        </div>
+    );
+}
+
+export default function Clientes() {
+    const navigate = useNavigate();
+    const toast = useToast();
+    const queryClient = useQueryClient();
+
+    const [busca, setBusca] = useState("");
+    const [formAberto, setFormAberto] = useState<"novo" | number | null>(null);
+    const [historicoAberto, setHistoricoAberto] = useState<number | null>(null);
+
+    const clientes = useQuery({ queryKey: ["admin", "clientes"], queryFn: listarClientes });
+
+    const excluir = useMutation({
+        mutationFn: excluirCliente,
+        onSuccess: () => {
+            toast("Cliente excluída");
+            queryClient.invalidateQueries({ queryKey: ["admin", "clientes"] });
+        },
+        onError: (e) => toast(mensagemDeErro(e)),
+    });
+
+    const termo = busca.trim().toLowerCase();
+    const digitos = termo.replace(/\D/g, "");
+    const lista = (clientes.data ?? []).filter(
+        (c) =>
+            !termo ||
+            c.nome.toLowerCase().includes(termo) ||
+            (digitos.length > 0 && c.telefone.replace(/\D/g, "").includes(digitos)),
+    );
+
+    const concluirForm = () => {
+        setFormAberto(null);
+        queryClient.invalidateQueries({ queryKey: ["admin", "clientes"] });
+    };
+
+    const confirmarExclusao = (c: Cliente) => {
+        if (window.confirm(`Excluir ${c.nome}? Só é possível se ela não tiver agendamentos.`)) {
+            excluir.mutate(c.id);
+        }
+    };
+
+    return (
+        <>
+            <div className="wrap">
+                <div className="head" style={{ marginBottom: "2rem" }}>
+                    <div>
+                        <p className="eyebrow">Relacionamento</p>
+                        <h1>
+                            Nossas <span>clientes</span>
+                        </h1>
+                        <p className="mut">Quem já passou pelo studio.</p>
+                    </div>
+                    <Link className="lk" to="/admin">
+                        ← Voltar à agenda
+                    </Link>
+                </div>
             </div>
 
-            {formAberto && <ClienteForm key={editando?.id ?? "novo"} inicial={editando} onSalvo={aoSalvar} onCancelar={fechar} />}
-            {excluir.isError && <Aviso>{mensagemDoErro(excluir.error)}</Aviso>}
+            <div className="band">
+                <div className="wrap stats">
+                    <div className="stat">
+                        <b>{clientes.data?.length ?? "—"}</b>Clientes cadastradas
+                    </div>
+                </div>
+            </div>
 
-            {lista.isLoading && <Carregando />}
-            {lista.error && <Aviso>{mensagemDoErro(lista.error)}</Aviso>}
-            {lista.data?.length === 0 && <p className="text-cobre-700">Nenhum cliente cadastrado.</p>}
+            <div className="wrap">
+                <div className="tools" style={{ gridTemplateColumns: "1fr auto" }}>
+                    <input
+                        type="search"
+                        placeholder="Buscar por nome ou telefone"
+                        aria-label="Buscar cliente"
+                        value={busca}
+                        onChange={(e) => setBusca(e.target.value)}
+                    />
+                    <button className="btn" onClick={() => setFormAberto(formAberto === "novo" ? null : "novo")}>
+                        Nova cliente
+                    </button>
+                </div>
 
-            <ul className="space-y-2">
-                {lista.data?.map((c) => (
-                    <li
-                        key={c.id}
-                        className="flex flex-col gap-2 rounded-xl border border-cobre-100 bg-white p-4 md:flex-row md:items-center md:justify-between"
-                    >
-                        <div>
-                            <p className="font-medium text-cobre-900">{c.nome}</p>
-                            <p className="text-sm text-cobre-700">
-                                {telefone(c.telefone)}
-                                {c.email && ` · ${c.email}`}
-                            </p>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                            <Link
-                                to={`/admin/clientes/${c.id}/historico`}
-                                className="inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-medium text-cobre-700 hover:bg-cobre-50"
-                            >
-                                Histórico
-                            </Link>
-                            <Botao
-                                variante="secundario"
-                                onClick={() => {
-                                    setEditando(c);
-                                    setFormAberto(true);
-                                }}
-                            >
-                                Editar
-                            </Botao>
-                            <Botao variante="perigo" onClick={() => pedirExclusao(c)}>
+                {formAberto === "novo" && <FormCliente aoConcluir={concluirForm} />}
+                {clientes.isLoading && <p className="empty">Carregando clientes...</p>}
+                {clientes.isError && <div className="note">{mensagemDeErro(clientes.error)}</div>}
+
+                {lista.map((c) => (
+                    <div key={c.id}>
+                        <div className="cl">
+              <span className="av" aria-hidden="true">
+                {c.nome[0]}
+              </span>
+                            <div>
+                <span className="t serif" style={{ fontSize: "1.5rem" }}>
+                  {c.nome}
+                </span>
+                                <br />
+                                <span className="mut">
+                  {c.telefone}
+                                    {c.email ? ` · ${c.email}` : ""}
+                </span>
+                            </div>
+                            <div className="tags">
+                                <button
+                                    className="sm"
+                                    onClick={() => setHistoricoAberto(historicoAberto === c.id ? null : c.id)}
+                                >
+                                    Histórico
+                                </button>
+                                <button className="sm" onClick={() => setFormAberto(formAberto === c.id ? null : c.id)}>
+                                    Editar
+                                </button>
+                            </div>
+                            <div className="vis">
+                                <button
+                                    className="sm"
+                                    onClick={() => navigate("/admin/novo", { state: { cliente: c } })}
+                                >
+                                    Agendar
+                                </button>
+                            </div>
+                            <button className="sm perigo" onClick={() => confirmarExclusao(c)} disabled={excluir.isPending}>
                                 Excluir
-                            </Botao>
+                            </button>
                         </div>
-                    </li>
+                        {formAberto === c.id && <FormCliente cliente={c} aoConcluir={concluirForm} />}
+                        {historicoAberto === c.id && <Historico clienteId={c.id} />}
+                    </div>
                 ))}
-            </ul>
-        </div>
+                {!clientes.isLoading && lista.length === 0 && (
+                    <p className="empty">Nenhuma cliente encontrada. Revise a busca ou cadastre uma nova.</p>
+                )}
+            </div>
+        </>
     );
 }
