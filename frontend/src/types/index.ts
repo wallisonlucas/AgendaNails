@@ -1,8 +1,8 @@
 export type StatusAgendamento =
-  | "PENDENTE"
-  | "CONFIRMADO"
-  | "CONCLUIDO"
-  | "CANCELADO";
+    | "PENDENTE"
+    | "CONFIRMADO"
+    | "CONCLUIDO"
+    | "CANCELADO";
 
 export type DiaSemana =
     | "MONDAY"
@@ -12,7 +12,6 @@ export type DiaSemana =
     | "FRIDAY"
     | "SATURDAY"
     | "SUNDAY";
-
 
 export interface Servico {
   id: number;
@@ -44,7 +43,7 @@ export interface Agendamento {
   cliente: string;
   servico: string;
   profissional: string;
-  inicio: string; // 2026-11-20T09:00:00
+  inicio: string;
   fim: string;
   status: StatusAgendamento;
 }
@@ -52,10 +51,9 @@ export interface Agendamento {
 export interface HorarioTrabalho {
   id: number;
   diaSemana: DiaSemana;
-  horaInicio: string; // 09:00:00
+  horaInicio: string;
   horaFim: string;
 }
-
 
 export interface ClienteRequest {
   nome: string;
@@ -66,8 +64,8 @@ export interface ClienteRequest {
 export interface AgendamentoRequest {
   servicoId: number;
   profissionalId: number;
-  data: string; // 2026-11-20
-  horario: string; // 09:00
+  data: string;
+  horario: string;
   cliente: ClienteRequest;
   observacoes?: string;
 }
@@ -103,7 +101,6 @@ export interface LoginResponse {
   token: string;
 }
 
-// formato dos erros da
 export interface ApiErro {
   mensagem: string;
   campos?: Record<string, string>;
