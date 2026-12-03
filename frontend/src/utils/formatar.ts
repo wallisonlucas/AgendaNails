@@ -1,39 +1,53 @@
-import { format, parseISO } from "date-fns";
+import { addDays, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { DiaSemana } from "../types";
 
-export const moeda = (valor: number) =>
+export const brl = (valor: number) =>
     valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-// nunca use toISOString para datas: depois das 21h no Brasil vira o dia seguinte
-export const dataIso = (data: Date) => format(data, "yyyy-MM-dd");
-export const hoje = () => dataIso(new Date());
+export const hhmm = (hora: string) => hora.slice(0, 5);
 
-// "09:00:00" -> "09:00"
-export const horaCurta = (hora: string) => hora.slice(0, 5);
+export const isoDia = (data: Date) => format(data, "yyyy-MM-dd");
 
-// "2026-11-20T09:00:00" -> "09:00"
-export const horaDeInicio = (iso: string) => iso.slice(11, 16);
+export const paraData = (iso: string) => {
+  const [ano, mes, dia] = iso.slice(0, 10).split("-").map(Number);
+  return new Date(ano, mes - 1, dia);
+};
 
-// "2026-11-20" -> "sexta-feira, 20 de novembro"
-export const dataPorExtenso = (iso: string) =>
-    format(parseISO(iso), "EEEE, d 'de' MMMM", { locale: ptBR });
+const capitalizar = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
-// "2026-11-20T09:00:00" -> "20/11/2026 09:00"
-export const dataHoraBR = (iso: string) => format(parseISO(iso), "dd/MM/yyyy HH:mm");
+export const diaLongo = (iso: string) =>
+    capitalizar(format(paraData(iso), "EEEE, d 'de' MMMM", { locale: ptBR }));
 
-export function mascaraTelefone(valor: string) {
-  const d = valor.replace(/\D/g, "").slice(0, 11);
-  if (d.length === 0) return "";
-  if (d.length <= 2) return `(${d}`;
-  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
-  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
-  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-}
+export const diaCurto = (iso: string) => format(paraData(iso), "d 'de' MMMM", { locale: ptBR });
 
-// telefone guardado só com dígitos -> mascarado
-export const telefone = (valor: string) =>
-    mascaraTelefone(valor.replace(/^55(?=\d{10,11}$)/, ""));
+export const mesAno = (iso: string) =>
+    format(paraData(iso), "MMMM yyyy", { locale: ptBR }).toUpperCase();
+
+export const diaSemanaAbrev = (iso: string) =>
+    format(paraData(iso), "EEE", { locale: ptBR }).replace(".", "").toUpperCase();
+
+export const horaDoAgendamento = (inicio: string) => inicio.slice(11, 16);
+
+export const duracao = (minutos: number) => {
+  if (minutos < 60) return `${minutos} min`;
+  const h = Math.floor(minutos / 60);
+  const m = minutos % 60;
+  return m ? `${h}h${String(m).padStart(2, "0")}` : `${h}h`;
+};
+
+export const soDigitos = (texto: string) => texto.replace(/\D/g, "");
+
+// próximos dias para escolher no agendamento (pula domingos)
+export const proximosDias = (quantidade: number): string[] => {
+  const dias: string[] = [];
+  let atual = new Date();
+  while (dias.length < quantidade) {
+    if (atual.getDay() !== 0) dias.push(isoDia(atual));
+    atual = addDays(atual, 1);
+  }
+  return dias;
+};
 
 export const DIAS_SEMANA: { valor: DiaSemana; nome: string }[] = [
   { valor: "MONDAY", nome: "Segunda-feira" },
@@ -45,8 +59,13 @@ export const DIAS_SEMANA: { valor: DiaSemana; nome: string }[] = [
   { valor: "SUNDAY", nome: "Domingo" },
 ];
 
-export const nomeDoDia = (dia: DiaSemana) =>
-    DIAS_SEMANA.find((d) => d.valor === dia)?.nome ?? dia;
+export const nomeDiaSemana = (valor: DiaSemana) =>
+    DIAS_SEMANA.find((d) => d.valor === valor)?.nome ?? valor;
 
-export const ordemDoDia = (dia: DiaSemana) =>
-    DIAS_SEMANA.findIndex((d) => d.valor === dia);
+export const diaSemana3 = (iso: string) =>
+    format(paraData(iso), "EEE", { locale: ptBR }).replace(".", "");
+
+export const mes3 = (iso: string) => format(paraData(iso), "MMM", { locale: ptBR }).replace(".", "");
+
+export const diaMesCurto = (iso: string) =>
+    `${diaSemana3(iso)}, ${format(paraData(iso), "d 'de' MMMM", { locale: ptBR })}`;
