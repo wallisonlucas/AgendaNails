@@ -29,7 +29,7 @@ export default function Home() {
     const equipe = useQuery({
         queryKey: ["profissionais", "todas"],
         queryFn: () => listarProfissionaisAtivas(),
-    });
+    }); //
 
     const profissionais = equipe.data ?? [];
     const avatares =
