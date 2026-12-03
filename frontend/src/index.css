@@ -1,1 +1,8 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Italiana&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap");
 @import "tailwindcss";
+@import "./styles/site.css";
+@import "./styles/admin.css";
+
+html {
+  scroll-behavior: smooth;
+}
