@@ -73,7 +73,7 @@ export default function Login() {
                             <div className="lock" aria-hidden="true">
                                 🔒︎
                             </div>
-                            <p className="eyebrow">Agenda Nails · Equipe</p>
+                            <p className="eyebrow">Nails Express · Equipe</p>
                             <h1>Entrar na agenda</h1>
                             <p className="mut" style={{ margin: "0 0 1.8rem" }}>
                                 Use seu acesso de profissional para continuar.
@@ -116,7 +116,7 @@ export default function Login() {
                 </div>
                 <footer className="foot">
                     <div className="wrap">
-                        <span>© {new Date().getFullYear()} AgendaNails Studio · Área da equipe</span>
+                        <span>© {new Date().getFullYear()} NailsExpress Studio · Área da equipe</span>
                         <span>Um tempo só seu ✳</span>
                     </div>
                 </footer>

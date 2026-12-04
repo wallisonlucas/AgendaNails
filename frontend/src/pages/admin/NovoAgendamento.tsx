@@ -104,7 +104,7 @@ export default function NovoAgendamento() {
         <div className="wrap">
             <div className="head">
                 <div>
-                    <p className="eyebrow">Agenda Nails · Equipe</p>
+                    <p className="eyebrow">Nails Express · Equipe</p>
                     <h1>
                         Novo <span>agendamento</span>
                     </h1>
