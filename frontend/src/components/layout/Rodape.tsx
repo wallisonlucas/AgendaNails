@@ -11,7 +11,7 @@ export function Rodape() {
           <div className="logo">
             <Marca />
             <span>
-              Agenda<span>Nails</span>
+              Nails<span>Express</span>
             </span>
           </div>
           <p>
@@ -32,10 +32,10 @@ export function Rodape() {
           <p>
             Rua das Flores, 128
             <br />
-            Jardins · São Paulo
+            Sertânia · Pernambuco
           </p>
           <p>
-            Ter–Sex · 9h às 19h
+            Seg–Sex · 9h às 18h
             <br />
             Sáb · 9h às 17h
           </p>
@@ -43,7 +43,7 @@ export function Rodape() {
         <div>
           <h3>Fale com a gente</h3>
           <a href="tel:+551199998880">(11) 99999-8880</a>
-          <a href="mailto:oi@agendanails.com">oi@agendanails.com</a>
+          <a href="mailto:oi@nailsexpress.com">oi@nailsexpress.com</a>
           <p className="socials">
             <a href="#instagram">Instagram</a>
             <a href="#pinterest">Pinterest</a>
@@ -51,8 +51,8 @@ export function Rodape() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} AgendaNails Studio</span>
-        <span>Feito com cuidado em São Paulo</span>
+        <span>© {new Date().getFullYear()} Nails Express</span>
+        <span>Feito com cuidado em Monteiro-PB</span>
       </div>
     </footer>
   );
