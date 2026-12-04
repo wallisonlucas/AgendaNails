@@ -64,7 +64,7 @@ export default function Disponibilidade() {
         <div className="wrap">
             <div className="head">
                 <div>
-                    <p className="eyebrow">Agenda Nails · Equipe</p>
+                    <p className="eyebrow">Nails Express · Equipe</p>
                     <h1>
                         Horários de <span>trabalho</span>
                     </h1>

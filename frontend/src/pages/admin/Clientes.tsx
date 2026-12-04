@@ -78,7 +78,7 @@ export default function Clientes() {
             <div className="wrap">
                 <div className="head" style={{ marginBottom: "2rem" }}>
                     <div>
-                        <p className="eyebrow">Relacionamento</p>
+                        <p className="eyebrow">Nails Express . EQUIPE</p>
                         <h1>
                             Nossas <span>clientes</span>
                         </h1>

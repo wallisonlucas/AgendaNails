@@ -1,10 +1,10 @@
 export function LogoAdmin() {
   return (
     <div className="logo">
-      <span className="mark">a.</span>
+      <span className="mark">NE.</span>
       <span>
         <b>
-          agenda<i>nails</i>
+          Nails<i>Express</i>
         </b>
         <small>STUDIO</small>
       </span>
