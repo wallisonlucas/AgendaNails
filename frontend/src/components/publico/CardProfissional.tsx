@@ -10,7 +10,7 @@ export function CardProfissional({ profissional, indice }: { profissional: Profi
         <img src={fotoDaProfissional(profissional, indice)} alt={`Retrato de ${profissional.nome}`} />
       </div>
       <h3>{profissional.nome}</h3>
-      <p>{profissional.especialidade ?? "Profissional"}</p>
+      <p>{profissional.especialidade ?? " "}</p>
     </article>
   );
 }

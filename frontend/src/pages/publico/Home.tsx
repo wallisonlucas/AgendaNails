@@ -35,7 +35,7 @@ export default function Home() {
     const avatares =
         profissionais.length > 0
             ? profissionais.slice(0, 3).map((p, i) => fotoDaProfissional(p, i))
-            : ["/assets/team-1.jpg", "/assets/team-2.jpg", "/assets/team-3.jpg"];
+            : ["/assets/team-1.jpg", "/assets/team-2.jpg", "/assets/team-3.jpg,", "/assets/team-4.jpg"];
 
     return (
         <>

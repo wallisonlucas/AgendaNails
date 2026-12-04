@@ -24,7 +24,7 @@ export function Rodape() {
           <h3>Navegue</h3>
           <button onClick={() => irParaSecao("servicos")}>Serviços</button>
           <button onClick={() => irParaSecao("sobre")}>O studio</button>
-          <button onClick={() => irParaSecao("equipe")}>Equipe</button>
+          <button onClick={() => irParaSecao("equipe")}>Sobre</button>
           <button onClick={irParaAgendar}>Agendamento</button>
         </div>
         <div>
