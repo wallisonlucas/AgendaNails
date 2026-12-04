@@ -73,7 +73,7 @@ O Maven não precisa estar instalado: o projeto usa o Maven Wrapper (`mvnw`).
 ### 1. Clonar o repositório
 
 ```bash
-git clone <url-do-repositorio>
+git clone https://github.com/wallisonlucas/AgendaNails.git
 cd AgendaNails
 ```
 
