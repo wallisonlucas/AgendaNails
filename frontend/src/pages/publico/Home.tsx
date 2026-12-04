@@ -41,7 +41,7 @@ export default function Home() {
         <>
             <section className="hero" id="inicio">
                 <div className="hero-copy">
-                    <p className="eyebrow">NAIL STUDIO · SÃO PAULO</p>
+                    <p className="eyebrow">NAILS EXPRESS · SERTÂNIA</p>
                     <h1>
                         Suas mãos,
                         <br />
@@ -126,7 +126,7 @@ export default function Home() {
                         <em>Cuidado com intenção.</em>
                     </h2>
                     <p>
-                        O AgendaNails nasceu para transformar o momento de fazer as unhas em uma pausa de
+                        O NailsExpress nasceu para transformar o momento de fazer as unhas em uma pausa de
                         verdade. Um espaço acolhedor, sem pressa, onde técnica e escuta caminham juntas.
                     </p>
                     <p>
@@ -154,32 +154,32 @@ export default function Home() {
                 <div>
                     <p className="eyebrow light">DESTAQUE DO MÊS</p>
                     <h2>
-                        Francesinha
+                        Esmaltação
                         <br />
-                        <em>contemporânea.</em>
+                        <em>em gel branco.</em>
                     </h2>
                     <p>
-                        O clássico ganhou linhas finas, novas cores e um toque sutil de brilho. Delicada,
-                        elegante e feita para combinar com tudo.
+                        O clássico ganhou efeito perolado e um toque sutil de brilho. Delicada,
+            elegante e feita para combinar com tudo.
                     </p>
                     <button className="button button-light" onClick={irParaAgendar}>
                         Quero esse estilo <span>↗</span>
                     </button>
                 </div>
-                <img src="/assets/manicure-hero.jpg" alt="Unhas em tom nude com acabamento sofisticado" />
+                <img src="/assets/manicure-hero1.jpg" alt="Unhas em tom nude com acabamento sofisticado" />
                 <span className="feature-outline">Nº 01</span>
             </section>
 
             <section className="team section" id="equipe">
                 <TituloDeSecao
-                    eyebrow="NOSSO TIME"
+                    eyebrow="SOBRE"
                     titulo={
                         <>
-                            Talento, técnica
-                            <br />e <em>muito carinho.</em>
+                            Wiliane Cíntia
+                            <br /> <em></em>
                         </>
                     }
-                    texto="Profissionais apaixonadas pelo que fazem e atentas ao que faz você se sentir bem."
+                    texto="Profissional apaixonada pelo que faz e atenta ao que faz você se sentir bem."
                 />
                 {equipe.isLoading && <Carregando />}
                 {equipe.isError && <Aviso>{mensagemDeErro(equipe.error)}</Aviso>}

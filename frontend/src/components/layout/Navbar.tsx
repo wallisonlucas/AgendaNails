@@ -23,7 +23,7 @@ export function Navbar() {
       >
         <Marca />
         <span>
-          Agenda<span>Nails</span>
+          Nails<span>Express</span>
         </span>
       </button>
       <button
@@ -41,7 +41,7 @@ export function Navbar() {
         </button>
         <button onClick={() => secao("servicos")}>Serviços</button>
         <button onClick={() => secao("sobre")}>O studio</button>
-        <button onClick={() => secao("equipe")}>Equipe</button>
+        <button onClick={() => secao("equipe")}>Sobre</button>
         <button
           className="nav-cta"
           onClick={() => {
