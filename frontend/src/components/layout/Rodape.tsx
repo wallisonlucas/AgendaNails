@@ -32,7 +32,7 @@ export function Rodape() {
           <p>
             Rua das Flores, 128
             <br />
-            Sertânia · Pernambuco
+            Sertânia · PE
           </p>
           <p>
             Seg–Sex · 9h às 18h
@@ -42,17 +42,21 @@ export function Rodape() {
         </div>
         <div>
           <h3>Fale com a gente</h3>
-          <a href="tel:+551199998880">(11) 99999-8880</a>
-          <a href="mailto:oi@nailsexpress.com">oi@nailsexpress.com</a>
+          <a href="tel:+5587991017708">(87) 99101-7708</a>
           <p className="socials">
-            <a href="#instagram">Instagram</a>
-            <a href="#pinterest">Pinterest</a>
+            <a
+              href="https://www.instagram.com/wilianecnails"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Instagram
+            </a>
           </p>
         </div>
       </div>
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} Nails Express</span>
-        <span>Feito com cuidado em Monteiro-PB</span>
+        <span>Feito com cuidado em Sertânia-PE</span>
       </div>
     </footer>
   );
